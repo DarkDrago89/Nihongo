@@ -1,0 +1,23 @@
+{
+  "name": "nihongo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi belajar Bahasa Jepang (kana sampai JLPT N2) dengan latihan menulis — web + Android",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "data": "node scripts/build-data.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "serve": "python -m http.server 5178 --directory www",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:build": "npx cap sync android && cd android && gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}
