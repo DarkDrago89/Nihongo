@@ -34,7 +34,8 @@
     for (let i = 0; i < n; i++) {
       const p = document.createElement('span');
       p.className = 'petal';
-      p.textContent = '🌸';
+      p.innerHTML = A.icon('sparkle');
+      p.classList.add(['c-orange', 'c-yellow', 'c-blue'][i % 3]);
       p.style.left = Math.random() * 100 + '%';
       p.style.animationDelay = (Math.random() * 1.2).toFixed(2) + 's';
       p.style.animationDuration = (2.6 + Math.random() * 1.8).toFixed(2) + 's';

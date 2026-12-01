@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const RED = [192, 57, 43], WHITE = [255, 255, 255];
+const RED = [255, 216, 77], WHITE = [31, 45, 92]; // latar kuning, kanji navy
 
 // ---- path SVG KanjiVG -> titik (mendukung M/m C/c S/s L/l) ----
 function pathToPoints(d) {
@@ -101,6 +101,6 @@ if (await access(RES).then(() => true, () => false)) {
     await out(join(RES, `mipmap-${k}/ic_launcher_foreground.png`), render(108 * m, { bg: false, glyphScale: 0.5 }));
   }
   await writeFile(join(RES, 'values/ic_launcher_background.xml'),
-    '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#C0392B</color>\n</resources>\n');
+    '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FFD84D</color>\n</resources>\n');
   console.log('Ikon Android dibuat di android/app/src/main/res/');
 }

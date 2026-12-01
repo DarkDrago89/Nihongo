@@ -9,6 +9,7 @@
   const STAGES = ['kana', 5, 4, 3, 2];
   const STAGE_TITLE = { kana: 'Hiragana & Katakana', 5: 'Dasar', 4: 'Dasar lanjut', 3: 'Menengah', 2: 'Menengah atas' };
   const STAGE_CHAR = { kana: 'あ', 5: '日', 4: '会', 3: '政', 2: '営' };
+  const STAGE_COLOR = { kana: 'orange', 5: 'yellow', 4: 'blue', 3: 'orange', 2: 'yellow' };
 
   const kanjiByChar = Object.fromEntries(D.kanji.map((k) => [k.char, k]));
   const kanaByChar = Object.fromEntries(D.kana.map((k) => [k.char, k]));
@@ -69,19 +70,26 @@
       : { href: `#/quiz/${rec}/${A.typesFor(rec)[0].id}`, label: `Lanjutkan belajar · ${A.levelName(rec)}` };
     const [jp, id] = greeting();
     render(`
-      <p class="muted" style="margin:.2rem 0 .4rem"><span class="jp">${jp}</span> · ${id} 🍵</p>
-      <section class="goal-card">
-        ${A.ring(xp, goal, 70)}
-        <div><div class="t">今日の目標</div>
-          <div class="s">Target hari ini · ${xp >= goal ? 'tercapai! 🎉' : `${goal - xp} XP lagi`}</div></div>
+      <section class="hero">
+        <p class="hello"><span class="sec-tag jp">${jp}</span> ${id}!</p>
+        <div class="goal-card">
+          ${A.ring(xp, goal, 78)}
+          <div class="bubble left">
+            <b>${xp >= goal ? 'Target hari ini tercapai!' : `${goal - xp} XP lagi, semangat!`}</b>
+            <small><span class="jp">今日の目標</span> · ${xp}/${goal} XP</small>
+          </div>
+        </div>
+        <a class="btn primary big" href="${cont.href}">${cont.label} ${A.icon('arrow')}</a>
       </section>
-      <a class="btn primary big" href="${cont.href}">${cont.label}</a>
-      <section class="level-grid">${STAGES.map((lv) => {
+      <h2 class="sec-title">${A.icon('sparkle', 'spark')}<span class="sec-tag jp">レベル別</span>Pilih level${A.icon('sparkle', 'spark')}</h2>
+      <section class="banners">${STAGES.map((lv, k) => {
         const st = stageStats(lv);
-        return `<a class="ltile ${lv === rec ? 'rec' : ''}" href="#/stage/${lv}">
+        return `<a class="banner c-${STAGE_COLOR[lv]} ${k % 2 ? 'alt' : ''} ${lv === rec ? 'rec' : ''}" href="#/stage/${lv}">
           ${lv === rec ? '<span class="tag">Disarankan</span>' : ''}
-          <div class="ch">${STAGE_CHAR[lv]}</div><div class="nm">${A.levelName(lv)}</div>
-          <div class="sub">${STAGE_TITLE[lv]} · ${st.main[0]}/${st.main[1]}</div>${bar(...st.main)}</a>`;
+          <span class="b-ch">${STAGE_CHAR[lv]}</span>
+          <span class="b-body"><span class="b-lv">${A.levelName(lv)}</span><span class="b-title">${STAGE_TITLE[lv]}</span>
+            <span class="b-sub">${st.main[0]}/${st.main[1]} dikuasai</span>${bar(...st.main)}</span>
+          <span class="pill">Mulai ${A.icon('arrow')}</span></a>`;
       }).join('')}</section>`);
   };
 
@@ -108,9 +116,9 @@
       <p class="muted" style="margin:0">${lv === 'kana' ? `${st.main[0]}/${st.main[1]} kana dikuasai`
         : `Kanji ${st.main[0]}/${st.main[1]} · Kata ${st.vocab[0]}/${st.vocab[1]} · Menulis ${st.write[0]}/${st.write[1]}`}</p>
       <div class="modes">
-        <a class="btn primary" href="#/quiz/${lv}">📝 Kuis</a>
-        <a class="btn ok" href="#/write/${lv}">✍ Menulis</a>
-        ${lv !== 'kana' ? `<a class="btn" href="#/vocab/${lv}">📖 Kosakata</a>` : ''}
+        <a class="btn primary" href="#/quiz/${lv}">${A.icon('quiz')} Kuis</a>
+        <a class="btn ok" href="#/write/${lv}">${A.icon('pencil')} Menulis</a>
+        ${lv !== 'kana' ? `<a class="btn" href="#/vocab/${lv}">${A.icon('book')} Kosakata</a>` : ''}
       </div>
       <div class="legend"><span class="dot b0"></span>baru <span class="dot b1"></span>sulit
         <span class="dot b2"></span>mulai ingat <span class="dot b4"></span>hafal</div>
@@ -146,8 +154,8 @@
       <article class="detail">
         <div class="detail-char">
           <div class="big-svg" id="big"></div>
-          ${canWrite ? `<div class="row center"><button class="btn" id="play">▶ Urutan goresan</button>
-            <a class="btn ok" href="#/write/${lv}/${encodeURIComponent(ch)}">✍ Latih menulis</a></div>`
+          ${canWrite ? `<div class="row center"><button class="btn" id="play">${A.icon('play')} Urutan goresan</button>
+            <a class="btn ok" href="#/write/${lv}/${encodeURIComponent(ch)}">${A.icon('pencil')} Latih menulis</a></div>`
             : `<div class="big-text jp">${esc(ch)}</div>`}
         </div>
         <div class="detail-info">${info}</div>
@@ -175,7 +183,7 @@
     render(`
       <nav class="crumbs"><a href="#/">Beranda</a> › <a href="#/stage/${lv}">N${lv}</a> › Kosakata</nav>
       <div class="page-head"><h1>Kosakata N${lv} <small>(${all.length})</small></h1>
-        <a class="btn primary" href="#/quiz/${lv}">📝 Kuis kosakata</a></div>
+        <a class="btn primary" href="#/quiz/${lv}">${A.icon('quiz')} Kuis kosakata</a></div>
       <input class="search" id="q" placeholder="Saring: kata, cara baca, atau arti…" autocomplete="off">
       <ul class="vlist" id="list"></ul><div class="center row" style="margin-top:.8rem"><button class="btn" id="more" hidden>Tampilkan lebih banyak</button></div>`);
     let shown = 0, items = all;
@@ -195,7 +203,7 @@
 
   // ---------------- Cari ----------------
   A.views.search = () => {
-    render(`<h1>🔍 Cari</h1>
+    render(`<h1>Cari</h1>
       <input class="search" id="q" placeholder="Kanji, kata, hiragana, atau arti (mis. 営, えいぎょう, usaha)" autocomplete="off" autofocus>
       <div id="res"><p class="muted">Ketik minimal 1 karakter.</p></div>`);
     let t;
@@ -222,7 +230,7 @@
   A.views.quizMenu = (lv) => {
     render(`
       <nav class="crumbs"><a href="#/">Beranda</a> › <a href="#/stage/${lv}">${A.levelName(lv)}</a> › Kuis</nav>
-      <h1>📝 Kuis ${A.levelName(lv)}</h1>
+      <h1>Kuis ${A.levelName(lv)}</h1>
       <p class="muted">10 soal per pelajaran · +${G.XP.correct} XP tiap jawaban benar · bonus +${G.XP.perfect} XP kalau sempurna.</p>
       <div class="modes">${A.typesFor(lv).map((t) => `<a class="btn big" href="#/quiz/${lv}/${t.id}">${t.label}</a>`).join('')}</div>`);
   };
@@ -248,7 +256,7 @@
       xpStart = G.lessonStart(stats(), now());
       if (!qs.length) {
         lessonMode(false);
-        return render(`<div class="done"><div class="em">🍵</div><h1>Tidak ada yang perlu diulang sekarang</h1>
+        return render(`<div class="done"><div class="em">${A.icon('check')}</div><h1>Tidak ada yang perlu diulang sekarang</h1>
           <p class="muted">Semua item sudah kamu ulang. Lanjutkan dengan materi baru!</p>
           <a class="btn primary" href="#/">Kembali ke Beranda</a></div>`);
       }
@@ -258,7 +266,7 @@
       if (/^[1-4]$/.test(e.key) && !answered && Number(e.key) <= qs[i].choices.length) choose(Number(e.key) - 1);
       else if ((e.key === 'Enter' || e.key === ' ') && answered) { e.preventDefault(); next(); }
     };
-    const comboText = () => (combo >= 3 ? `x${combo} 🔥` : `${i + 1}/${qs.length}`);
+    const comboText = () => (combo >= 3 ? `x${combo} ${A.icon('flame')}` : `${i + 1}/${qs.length}`);
     function show() {
       const q = qs[i]; answered = false;
       lessonMode(true);
@@ -287,11 +295,11 @@
         else if (k === j) b.classList.add('wrong');
       });
       const c = $('#combo');
-      c.textContent = comboText();
+      c.innerHTML = comboText();
       if (ok && combo >= 3) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
       $('#fb').innerHTML = ok
-        ? sheet(true, `✓ 正解! Benar +${G.XP.correct} XP`, explain(q), 'LANJUT')
-        : sheet(false, '残念… Belum tepat', `Jawaban: ${explain(q)} · Akan muncul lagi nanti 🌱`, 'MENGERTI');
+        ? sheet(true, `${A.icon('check')} 正解! Benar +${G.XP.correct} XP`, explain(q), 'LANJUT')
+        : sheet(false, `${A.icon('x')} 残念… Belum tepat`, `Jawaban: ${explain(q)} · Akan muncul lagi nanti.`, 'MENGERTI');
       $('#next').onclick = next;
       $('#next').focus();
     }
@@ -320,19 +328,19 @@
     lessonMode(true);
     render(`
       <div class="done">
-        <div class="em">${good ? '🌸' : '🌱'}</div>
+        <div class="em">${A.icon(good ? 'star' : 'sparkle')}</div>
         <div class="jp-title">${good ? 'よくできました!' : 'がんばりました!'}</div>
         <div class="muted">${good ? 'Pelajaran selesai, kerja bagus!' : 'Pelajaran selesai. Terus berlatih, pasti makin lancar!'}</div>
         <div class="stats3">
           <div class="stat xp"><div class="k">XP</div><div class="v">+${xp}</div></div>
           <div class="stat acc"><div class="k">AKURASI</div><div class="v">${acc}%</div></div>
-          <div class="stat st"><div class="k">STREAK</div><div class="v">🔥${st}</div></div>
+          <div class="stat st"><div class="k">STREAK</div><div class="v">${A.icon('flame')}${st}</div></div>
         </div>
-        ${goalHit ? '<div class="goal-hit">🎯 今日の目標 · Target harian tercapai!</div>' : ''}
-        ${perfect ? `<p class="muted">Sempurna! Bonus +${G.XP.perfect} XP ✨</p>` : ''}
+        ${goalHit ? `<div class="goal-hit">${A.icon('target')} 今日の目標 · Target harian tercapai!</div>` : ''}
+        ${perfect ? `<p class="muted">Sempurna! Bonus +${G.XP.perfect} XP!</p>` : ''}
         <div class="row center" style="flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto">
           <button class="btn primary big" id="cont">LANJUTKAN</button>
-          <button class="btn ghost" id="again">↺ Ulangi pelajaran</button>
+          <button class="btn ghost" id="again">${A.icon('undo')} Ulangi pelajaran</button>
         </div>
         ${wrongItemsHTML ? `<h3>Perlu diulang</h3><ul class="plain">${wrongItemsHTML}</ul>` : ''}
       </div>`, (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
@@ -378,9 +386,9 @@
           <div id="pad"></div>
           <div class="w-status" id="st">Goresan 0/${A.getStrokes(it.char).length}</div>
           <div class="row center">
-            <button class="btn" id="hint">💡 Petunjuk</button>
-            <button class="btn" id="order">▶ Urutan</button>
-            <button class="btn" id="retry">↺ Ulangi</button>
+            <button class="btn" id="hint">${A.icon('bulb')} Petunjuk</button>
+            <button class="btn" id="order">${A.icon('play')} Urutan</button>
+            <button class="btn" id="retry">${A.icon('undo')} Ulangi</button>
             <button class="btn ghost" id="skip">Lewati</button>
           </div>
         </div>
@@ -392,7 +400,7 @@
           // Hanya tulisan pertama yang dinilai; "↺ Ulangi" sesudahnya = latihan tambahan tanpa XP.
           if (graded[i]) {
             host.classList.remove('no-tpl');
-            $('#wres').innerHTML = sheet(r.ok, r.ok ? '✓ Latihan tambahan selesai' : 'Latihan tambahan',
+            $('#wres').innerHTML = sheet(r.ok, r.ok ? `${A.icon('check')} Latihan tambahan selesai` : 'Latihan tambahan',
               `<span class="jp">${esc(it.char)}</span> · salah ${r.mistakes} dari ${r.total} goresan · tidak menambah XP`, 'LANJUT');
             $('#next').onclick = next;
             $('#next').focus();
@@ -408,8 +416,8 @@
           } else A.fx.play('wrong');
           $('#skip').remove();
           $('#wres').innerHTML = r.ok
-            ? sheet(true, `✓ 上手! Bagus +${G.XP.write} XP`, `<span class="jp">${esc(it.char)}</span> · salah ${r.mistakes} dari ${r.total} goresan`, 'LANJUT')
-            : sheet(false, '残念… Masih banyak salah', `<span class="jp">${esc(it.char)}</span> · salah ${r.mistakes} dari ${r.total} goresan. Akan muncul lagi nanti 🌱`, 'MENGERTI');
+            ? sheet(true, `${A.icon('check')} 上手! Bagus +${G.XP.write} XP`, `<span class="jp">${esc(it.char)}</span> · salah ${r.mistakes} dari ${r.total} goresan`, 'LANJUT')
+            : sheet(false, `${A.icon('x')} 残念… Masih banyak salah`, `<span class="jp">${esc(it.char)}</span> · salah ${r.mistakes} dari ${r.total} goresan. Akan muncul lagi nanti.`, 'MENGERTI');
           $('#next').onclick = next;
           $('#next').focus();
         },
@@ -459,9 +467,9 @@
         <div><h1 style="margin:0">Profil</h1><div class="muted"><span class="jp">今日の目標</span> · ${xp}/${s.goal} XP hari ini</div></div></div>
       <section class="card"><h3>Statistik</h3>
         <div class="stat-grid">
-          ${stat('st', 'STREAK', `🔥 ${G.streak(s, today)} hari`)}
-          ${stat('st', 'TERBAIK', `🏆 ${s.best} hari`)}
-          ${stat('xp', 'TOTAL XP', `⭐ ${totalXp}`)}
+          ${stat('st', 'STREAK', `${A.icon('flame')} ${G.streak(s, today)} hari`)}
+          ${stat('st', 'TERBAIK', `${A.icon('trophy')} ${s.best} hari`)}
+          ${stat('xp', 'TOTAL XP', `${A.icon('star')} ${totalXp}`)}
           ${stat('acc', 'KANJI DIKUASAI', `${kj}/${D.kanji.length}`)}
           ${stat('acc', 'KATA DIKUASAI', `${vc}/${D.vocab.length}`)}
         </div>
@@ -471,7 +479,7 @@
         <div class="setting"><div><b>Target harian</b><div class="muted small">XP yang ingin dicapai setiap hari</div></div>
           <div class="seg">${G.GOALS.map((g) => `<button class="btn ${g === s.goal ? 'sel' : ''}" data-goal="${g}">${GOAL_LABEL[g]} ${g}</button>`).join('')}</div></div>
         <div class="setting"><div><b>Efek suara</b><div class="muted small">Nada lembut saat benar/salah</div></div>
-          <button class="btn ${s.sound ? 'sel' : ''}" id="snd">${s.sound ? '🔔 Nyala' : '🔕 Mati'}</button></div>
+          <button class="btn ${s.sound ? 'sel' : ''}" id="snd">${s.sound ? A.icon('bell') + ' Nyala' : A.icon('bellOff') + ' Mati'}</button></div>
         <div class="setting"><div><b>Bahasa arti</b><div class="muted small">Indonesia memakai terjemahan bila ada, sisanya Inggris</div></div>
           <div class="seg"><button class="btn ${A.lang === 'en' ? 'sel' : ''}" data-lang="en">English</button>
             <button class="btn ${A.lang === 'id' ? 'sel' : ''}" data-lang="id">Indonesia</button></div></div>

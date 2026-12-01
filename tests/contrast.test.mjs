@@ -14,7 +14,12 @@ const lum = (h) => {
 };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-const PAIRS = [['on-sakura', 'sakura'], ['on-matcha', 'matcha'], ['on-beni', 'beni-btn']];
+// Teks navy di atas permukaan pastel/kuat, dan teks biasa di atas latar & kartu.
+const PAIRS = [
+  ['navy', 'orange-s'], ['navy', 'yellow-s'], ['navy', 'blue-s'],
+  ['navy', 'orange'], ['navy', 'yellow'], ['navy', 'blue'],
+  ['ink', 'paper'], ['muted', 'paper'], ['ink', 'card'], ['muted', 'card'],
+];
 for (const [mode, vars] of [['terang', light], ['gelap', dark]]) {
   for (const [fg, bg] of PAIRS) {
     test(`kontras --${fg} di atas --${bg} (mode ${mode}) ≥ 4.5`, () => {

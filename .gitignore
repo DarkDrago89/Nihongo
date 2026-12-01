@@ -1,3 +1,19 @@
 node_modules/
 scripts/.cache/
 .superpowers/
+docs/
+
+# Local Claude settings and skills
+.claude/
+
+# Build artifacts and test output
+Nihongo-debug.apk
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# Local OS files and logs
+.DS_Store
+Thumbs.db
+*.log

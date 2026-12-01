@@ -27,15 +27,17 @@
     const G = A.gamify, s = A.store.stats(), now = new Date();
     const st = G.streak(s, now);
     const cs = document.getElementById('chip-streak');
-    cs.textContent = '🔥 ' + st;
+    cs.innerHTML = A.icon('flame') + ' ' + st;
     cs.classList.toggle('off', st === 0);
-    document.getElementById('chip-xp').textContent = '⭐ ' + G.todayXp(s, now);
+    document.getElementById('chip-xp').innerHTML = A.icon('star') + ' ' + G.todayXp(s, now);
     const n = A.store.dueKeys().length;
     const b = document.getElementById('due-badge');
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
     if (tab) document.querySelectorAll('.tabbar a').forEach((x) => x.classList.toggle('active', x.dataset.tab === tab));
   };
 
+  // ikon statis di bingkai (bar atas & bar tab)
+  document.querySelectorAll('[data-icon]').forEach((e) => (e.outerHTML = A.icon(e.dataset.icon)));
   window.addEventListener('hashchange', A.route);
   A.route();
 

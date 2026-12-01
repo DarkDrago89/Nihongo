@@ -1,9 +1,9 @@
 // Service worker: simpan semua file aplikasi agar bisa dipakai offline setelah kunjungan pertama.
 // Naikkan VERSION setiap kali file aplikasi/data berubah supaya cache diperbarui.
-const VERSION = 'nihongo-v4';
+const VERSION = 'nihongo-v5';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/i18n.js', 'js/gamify.js', 'js/store.js', 'js/fx.js', 'js/strokes.js', 'js/writing.js', 'js/quiz.js', 'js/views.js', 'js/app.js',
+  'js/i18n.js', 'js/icons.js', 'js/gamify.js', 'js/store.js', 'js/fx.js', 'js/strokes.js', 'js/writing.js', 'js/quiz.js', 'js/views.js', 'js/app.js',
   'data/kana.js', 'data/kanji.js', 'data/vocab.js', 'data/strokes.js', 'data/meaning-id.js', 'fonts/nunito-latin.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 ];
