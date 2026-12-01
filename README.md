@@ -2,7 +2,7 @@
 
 Aplikasi belajar Bahasa Jepang dari nol sampai JLPT N2, dengan **latihan menulis** sesuai urutan goresan.
 Satu kode untuk **web** (`www/`) dan **Android** (`android/`, dibungkus dengan Capacitor).
-Versi saat ini: **1.1**.
+Versi saat ini: **1.2**.
 
 | Isi | Jumlah |
 |---|---|
@@ -17,6 +17,8 @@ Versi saat ini: **1.1**.
 - Kartu kanji: arti, on/kun, contoh kata, dan animasi urutan goresan
 - Kuis gaya JLPT (漢字読み, 表記, arti) dengan 4 pilihan; tombol 1–4 dan Enter juga bisa dipakai
 - Pelajaran menulis berisi 5 huruf. Urutan dan arah setiap goresan diperiksa
+- **Nomor urutan goresan** di papan menulis: goresan berikutnya disorot, yang sudah ditulis memudar. Menyala otomatis untuk pemula (Kana & N5), bisa diubah di layar menulis
+- **Suara pelafalan** (text-to-speech bahasa Jepang): tombol speaker di kartu kanji/kana, daftar kosakata, soal menulis, dan panel jawaban kuis (diucapkan otomatis bila efek suara aktif)
 - Pengulangan berjarak (Leitner, jeda 0/1/3/7/14 hari)
 - Arti dalam bahasa Inggris atau Indonesia (kanji N5 dan N4 sudah diterjemahkan)
 
@@ -47,11 +49,12 @@ Versi saat ini: **1.1**.
 
 ## Memasang di HP Android (APK)
 
-APK debug terbaru ada di **`Nihongo-debug.apk`** (folder ini), versi 1.1, untuk Android 7.0 ke atas.
+APK debug terbaru ada di **`Nihongo-debug.apk`** (folder ini), versi 1.2, untuk Android 7.0 ke atas.
 
 1. Salin `Nihongo-debug.apk` ke HP.
 2. Buka filenya. Kalau diminta, izinkan **"Instal aplikasi tidak dikenal"** untuk aplikasi pembuka filenya (Files, Chrome, dan sebagainya).
 3. Kalau muncul peringatan Play Protect, pilih **"Tetap instal"**. Peringatan ini muncul karena APK debug tidak berasal dari Play Store.
+4. **Suara pelafalan** memakai mesin text-to-speech HP. Kalau tombol speaker memunculkan pesan "suara bahasa Jepang belum tersedia", buka **Setelan → Aksesibilitas/Sistem → Output text-to-speech**, lalu unduh bahasa **Jepang** di Google Speech Services.
 
 Nomor versi di `android/app/build.gradle` (`versionCode`) dinaikkan setiap rilis, jadi APK baru bisa dipasang menimpa yang lama tanpa menghapus progres.
 
@@ -118,8 +121,8 @@ Membuat ulang ikon aplikasi (PWA + Android): kanji 語 navy di atas latar kuning
 ```powershell
 npm test
 ```
-Menjalankan 42 tes otomatis: logika XP/streak/target harian, penyimpanan dan impor progres (termasuk pembersihan data impor),
-dan kontras warna teks di mode terang dan gelap.
+Menjalankan 47 tes otomatis: logika XP/streak/target harian, penyimpanan dan impor progres (termasuk pembersihan data impor),
+teks yang diucapkan untuk kana/kanji/kosakata, dan kontras warna teks di mode terang dan gelap.
 
 ## Struktur
 
@@ -128,7 +131,7 @@ www/                 aplikasi web (juga dipakai Android)
   index.html  css/  fonts/  icons/  sw.js  manifest.webmanifest
   js/                app.js (router), views.js (layar), quiz.js, writing.js, strokes.js,
                      gamify.js (XP/streak), store.js (progres), fx.js (suara/konfeti),
-                     icons.js (ikon SVG), i18n.js (bahasa arti)
+                     icons.js (ikon SVG), speech.js (suara pelafalan), i18n.js (bahasa arti)
   data/              kana, kanji, kosakata, goresan (hasil build) + meaning-id.js (boleh diedit)
 android/             proyek Android (Capacitor)
 scripts/             build-data.mjs (data), make-icons.mjs (ikon)

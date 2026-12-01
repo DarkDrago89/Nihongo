@@ -320,3 +320,28 @@ code { background: var(--wash); padding: 0 .3em; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- suara pelafalan ---------- */
+.spk { display: inline-grid; place-items: center; width: 44px; height: 44px; vertical-align: middle; margin-left: .3rem;
+  border-radius: 50%; border: var(--bw) solid var(--line); background: var(--blue); color: var(--navy); cursor: pointer;
+  box-shadow: 2px 2px 0 var(--line); transition: transform .08s, box-shadow .08s; font-size: 1rem; }
+.spk:active { transform: translate(2px, 2px); box-shadow: none; }
+.spk.playing { background: var(--yellow-s); animation: bump .45s; }
+.spk .ic { width: 22px; height: 22px; }
+.vlist .spk { width: 40px; height: 40px; margin-left: .2rem; }
+.sheet .spk { margin: .3rem 0 0; }
+.w-say { margin: .3rem 0 0; }
+#toast { position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 1rem + env(safe-area-inset-bottom)); z-index: 60;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: min(92vw, 420px); background: var(--navy); color: #fff;
+  font-weight: 800; font-size: .92rem; padding: .7rem 1rem; border-radius: 14px; border: var(--bw) solid var(--line);
+  transition: opacity .2s, transform .2s; text-align: center; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- nomor urutan goresan (papan menulis) ---------- */
+.pad .nums text { font-family: var(--font); font-size: 7px; font-weight: 900; fill: var(--navy); opacity: .55;
+  paint-order: stroke; stroke: #fffef8; stroke-width: 2.2px; stroke-linejoin: round; }
+.pad .nums text.cur { fill: #c4561c; opacity: 1; font-size: 9px; }
+.pad .nums text.done { opacity: .2; }
+.pad.no-nums .nums { display: none; }
+.switch .ic { width: 1.1em; height: 1.1em; }
+body.lesson #toast { bottom: auto; top: calc(1rem + env(safe-area-inset-top)); }

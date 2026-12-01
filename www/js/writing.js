@@ -54,7 +54,20 @@
     strokes.forEach((d) => tpl.appendChild(A.svgEl('path', { d })));
     const ink = A.svgEl('g', { class: 'ink' });
     const live = A.svgEl('g', { class: 'live' });
-    svg.append(tpl, ink, live);
+    // Nomor urutan goresan (untuk pemula): diletakkan di titik awal tiap goresan.
+    const nums = A.svgEl('g', { class: 'nums' });
+    refs.forEach((r, i) => {
+      const p = r.pts[0];
+      const t = A.svgEl('text', { x: Math.min(100, Math.max(6, p.x - 4)), y: Math.min(104, Math.max(9, p.y - 3)) });
+      t.textContent = i + 1;
+      nums.appendChild(t);
+    });
+    svg.append(tpl, ink, nums, live);
+    // Nomor yang sudah ditulis memudar, nomor berikutnya disorot.
+    const markNums = () => [...nums.children].forEach((t, i) => {
+      t.classList.toggle('done', i < idx);
+      t.classList.toggle('cur', i === idx);
+    });
     host.appendChild(svg);
 
     let idx = 0, mistakes = 0, misses = 0, cur = null, line = null, done = false;
@@ -92,7 +105,7 @@
       if (ok) {
         l.remove();
         ink.appendChild(A.svgEl('path', { d: strokes[idx], class: 'ok' }));
-        idx++; misses = 0;
+        idx++; misses = 0; markNums();
         if (idx === strokes.length) finish();
       } else {
         mistakes++; misses++;
@@ -113,6 +126,9 @@
       opts.onDone && opts.onDone(res);
     }
 
+    markNums();
+    this.setNumbers = (on) => host.classList.toggle('no-nums', !on);
+    this.setNumbers(!!opts.numbers);
     this.setTemplate = (on) => host.classList.toggle('no-tpl', !on);
     this.setTemplate(opts.template !== false);
     this.hint = () => { if (!done) { misses = 2; hint(); } };

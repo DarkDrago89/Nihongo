@@ -137,7 +137,7 @@
     let info;
     if (k) {
       const ex = (vocabByKanji[ch] || []).slice(0, 6);
-      info = `<p class="meaning">${meaningHTML(k)}</p>
+      info = `<p class="meaning">${meaningHTML(k)} ${A.speakerButton(A.speechText(k), 'Dengarkan cara baca')}</p>
         <dl class="facts">
           <dt>On'yomi</dt><dd class="jp">${k.on.map(esc).join('、') || '—'}</dd>
           <dt>Kun'yomi</dt><dd class="jp">${k.kun.map((r) => esc(A.fmtKun(r))).join('、') || '—'}</dd>
@@ -145,7 +145,7 @@
         </dl>
         ${ex.length ? `<h3>Contoh kosakata</h3><ul class="vlist">${ex.map(vocabRow).join('')}</ul>` : ''}`;
     } else {
-      info = `<p class="meaning">${esc(kana.romaji)}</p>
+      info = `<p class="meaning">${esc(kana.romaji)} ${A.speakerButton(A.speechText(kana))}</p>
         <dl class="facts"><dt>Jenis</dt><dd>${kana.script}</dd>${canWrite ? `<dt>Goresan</dt><dd>${A.getStrokes(ch).length}</dd>` : ''}</dl>
         ${kana.group === 'yoon' ? '<p class="muted">Yōon adalah gabungan dua huruf; latih menulis masing-masing hurufnya.</p>' : ''}`;
     }
@@ -174,7 +174,7 @@
   function vocabRow(v) {
     return `<li class="b${A.store.box(A.keyOf.vocab(v))}"><span class="vw jp">${esc(v.word)}</span>
       ${v.word !== v.reading ? `<span class="vr jp">${esc(v.reading)}</span>` : ''}
-      <span class="vm">${meaningHTML(v)}</span><span class="vl">N${v.level}</span></li>`;
+      <span class="vm">${meaningHTML(v)}</span><span class="vl">N${v.level} ${A.speakerButton(A.speechText(v))}</span></li>`;
   }
 
   // ---------------- Daftar kosakata ----------------
@@ -300,6 +300,8 @@
       $('#fb').innerHTML = ok
         ? sheet(true, `${A.icon('check')} 正解! Benar +${G.XP.correct} XP`, explain(q), 'LANJUT')
         : sheet(false, `${A.icon('x')} 残念… Belum tepat`, `Jawaban: ${explain(q)} · Akan muncul lagi nanti.`, 'MENGERTI');
+      $('#fb .msg').insertAdjacentHTML('beforeend', A.speakerButton(A.speechText(q.item)));
+      if (stats().sound) setTimeout(() => A.speak(A.speechText(q.item)), 350);
       $('#next').onclick = next;
       $('#next').focus();
     }
@@ -351,12 +353,16 @@
 
   // ---------------- Menulis (5 huruf per pelajaran) ----------------
   const TPL_KEY = 'nihongo.writeTemplate';
+  const NUMS_KEY = 'nihongo.strokeNums';
   const WRITE_LESSON = 5;
   A.views.write = (lv, startCh) => {
     const pool = lv === 'kana' ? D.kana.filter((k) => k.write) : D.kanji.filter((k) => k.level === lv);
     const backHref = `#/stage/${lv}`;
     let items, i, results, graded, xpGained, xpStart, mistakesTotal;
     let tplOn = localStorage.getItem(TPL_KEY) !== '0';
+    // Nomor urutan goresan: menyala otomatis untuk pemula (Kana & N5), bisa diubah sendiri.
+    const savedNums = localStorage.getItem(NUMS_KEY);
+    let numsOn = savedNums === null ? (lv === 'kana' || lv === 5) : savedNums === '1';
 
     function start(first) {
       let order = A.pickItems(pool, (x) => 'write:' + x.char, pool.length);
@@ -382,7 +388,9 @@
         <div class="q-label">Tulis huruf ini</div>
         <div class="write-wrap">
           <div class="w-prompt">${prompt}
-            <label class="switch"><input type="checkbox" id="tpl" ${tplOn ? 'checked' : ''}> Tampilkan contoh samar</label></div>
+            <div class="w-say">${A.speakerButton(A.speechText(it))}</div>
+            <label class="switch"><input type="checkbox" id="tpl" ${tplOn ? 'checked' : ''}> Tampilkan contoh samar</label>
+            <label class="switch"><input type="checkbox" id="nums" ${numsOn ? 'checked' : ''}> ${A.icon('hash')} Nomor urutan goresan</label></div>
           <div id="pad"></div>
           <div class="w-status" id="st">Goresan 0/${A.getStrokes(it.char).length}</div>
           <div class="row center">
@@ -396,6 +404,7 @@
       const host = $('#pad');
       const pad = new A.WritingPad(host, it.char, {
         template: tplOn,
+        numbers: numsOn,
         onDone: (r) => {
           // Hanya tulisan pertama yang dinilai; "↺ Ulangi" sesudahnya = latihan tambahan tanpa XP.
           if (graded[i]) {
@@ -426,6 +435,7 @@
         $('#st').textContent = `Goresan ${e.detail.idx}/${e.detail.total}${e.detail.mistakes ? ' · salah ' + e.detail.mistakes : ''}`;
       });
       $('#tpl').onchange = (e) => { tplOn = e.target.checked; localStorage.setItem(TPL_KEY, tplOn ? '1' : '0'); pad.setTemplate(tplOn); };
+      $('#nums').onchange = (e) => { numsOn = e.target.checked; localStorage.setItem(NUMS_KEY, numsOn ? '1' : '0'); pad.setNumbers(numsOn); };
       $('#hint').onclick = () => pad.hint();
       $('#order').onclick = () => pad.showOrder();
       $('#retry').onclick = show;
