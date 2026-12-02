@@ -121,8 +121,7 @@
     function finish() {
       done = true;
       host.classList.add('done');
-      // Lulus bila salahnya tidak lebih dari 1 per 4 goresan.
-      const res = { mistakes, total: strokes.length, ok: mistakes <= Math.floor(strokes.length / 4) };
+      const res = { mistakes, total: strokes.length, ok: A.gamify.writePassed(mistakes, strokes.length) };
       opts.onDone && opts.onDone(res);
     }
 

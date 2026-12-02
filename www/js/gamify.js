@@ -56,5 +56,15 @@
   const last7 = (stats, today) =>
     Array.from({ length: 7 }, (_, i) => shift(today, i - 6)).map((dt) => ({ key: dayKey(dt), active: active(stats, dt) }));
 
-  A.gamify = { XP, GOALS, dayKey, ensureStats, addXp, completeLesson, streak, todayXp, goalCrossed, goalHitSince, lessonStart, last7 };
+  // Menulis lulus bila salahnya ≤ 1 per 4 goresan, tapi minimal 1 salah selalu dimaafkan
+  // (tanpa ini, huruf 2–3 goresan seperti あ/い harus sempurna).
+  const writePassed = (mistakes, total) => mistakes <= Math.max(1, Math.floor(total / 4));
+  // Urutan huruf untuk pelajaran menulis: paling banyak 2 huruf ulangan (yang jatuh tempo),
+  // lalu huruf baru sesuai urutan kurikulum, lalu sisa ulangan, lalu huruf lain.
+  // Dengan begitu pelajaran selalu maju, tidak terjebak mengulang huruf yang sama.
+  const MAX_DUE_PER_WRITE = 2;
+  const writeOrder = (due, fresh, rest, n) =>
+    [...due.slice(0, MAX_DUE_PER_WRITE), ...fresh, ...due.slice(MAX_DUE_PER_WRITE), ...rest].slice(0, n);
+
+  A.gamify = { XP, GOALS, dayKey, ensureStats, addXp, completeLesson, streak, todayXp, goalCrossed, goalHitSince, lessonStart, last7, writePassed, writeOrder };
 })(App);

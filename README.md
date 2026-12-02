@@ -2,7 +2,7 @@
 
 Aplikasi belajar Bahasa Jepang dari nol sampai JLPT N2, dengan **latihan menulis** sesuai urutan goresan.
 Satu kode untuk **web** (`www/`) dan **Android** (`android/`, dibungkus dengan Capacitor).
-Versi saat ini: **1.2**.
+Versi saat ini: **1.2.1**.
 
 | Isi | Jumlah |
 |---|---|
@@ -16,7 +16,7 @@ Versi saat ini: **1.2**.
 **Belajar**
 - Kartu kanji: arti, on/kun, contoh kata, dan animasi urutan goresan
 - Kuis gaya JLPT (漢字読み, 表記, arti) dengan 4 pilihan; tombol 1–4 dan Enter juga bisa dipakai
-- Pelajaran menulis berisi 5 huruf. Urutan dan arah setiap goresan diperiksa
+- Pelajaran menulis berisi 5 huruf. Urutan dan arah setiap goresan diperiksa; 1 kesalahan selalu dimaafkan (lebih longgar untuk huruf panjang). Setiap pelajaran memuat paling banyak 2 huruf ulangan lalu lanjut ke huruf baru, dan jumlah huruf yang bisa ditulis tampil di kartu level
 - **Nomor urutan goresan** di papan menulis: goresan berikutnya disorot, yang sudah ditulis memudar. Menyala otomatis untuk pemula (Kana & N5), bisa diubah di layar menulis
 - **Suara pelafalan** (text-to-speech bahasa Jepang): tombol speaker di kartu kanji/kana, daftar kosakata, soal menulis, dan panel jawaban kuis (diucapkan otomatis bila efek suara aktif)
 - Pengulangan berjarak (Leitner, jeda 0/1/3/7/14 hari)
@@ -49,7 +49,7 @@ Versi saat ini: **1.2**.
 
 ## Memasang di HP Android (APK)
 
-APK debug terbaru ada di **`Nihongo-debug.apk`** (folder ini), versi 1.2, untuk Android 7.0 ke atas.
+APK debug terbaru ada di **`Nihongo-debug.apk`** (folder ini), versi 1.2.1, untuk Android 7.0 ke atas.
 
 1. Salin `Nihongo-debug.apk` ke HP.
 2. Buka filenya. Kalau diminta, izinkan **"Instal aplikasi tidak dikenal"** untuk aplikasi pembuka filenya (Files, Chrome, dan sebagainya).
@@ -121,7 +121,7 @@ Membuat ulang ikon aplikasi (PWA + Android): kanji 語 navy di atas latar kuning
 ```powershell
 npm test
 ```
-Menjalankan 47 tes otomatis: logika XP/streak/target harian, penyimpanan dan impor progres (termasuk pembersihan data impor),
+Menjalankan 51 tes otomatis: logika XP/streak/target harian, aturan lulus dan urutan huruf pelajaran menulis, penyimpanan dan impor progres (termasuk pembersihan data impor),
 teks yang diucapkan untuk kana/kanji/kosakata, dan kontras warna teks di mode terang dan gelap.
 
 ## Struktur

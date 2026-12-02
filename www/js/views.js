@@ -46,14 +46,19 @@
       <text x="${c}" y="${c + 4}" text-anchor="middle" font-size="${size < 70 ? 12 : 14}">${value}/${goal}</text></svg>`;
   };
 
+  // Huruf dihitung "bisa ditulis" bila tulisan terakhirnya lulus (kotak ≥ 2; gagal → kembali ke kotak 1).
+  const writeCount = (list) => [list.filter((k) => A.store.box('write:' + k.char) >= 2).length, list.length];
   function stageStats(lv) {
     const S = A.store;
-    if (lv === 'kana') return { main: [D.kana.filter((k) => S.learned(A.keyOf.kana(k))).length, D.kana.length] };
+    if (lv === 'kana') return {
+      main: [D.kana.filter((k) => S.learned(A.keyOf.kana(k))).length, D.kana.length],
+      write: writeCount(D.kana.filter((k) => k.write)),
+    };
     const kj = D.kanji.filter((k) => k.level === lv), vc = D.vocab.filter((v) => v.level === lv);
     return {
       main: [kj.filter((k) => S.learned(A.keyOf.kanji(k))).length, kj.length],
       vocab: [vc.filter((v) => S.learned(A.keyOf.vocab(v))).length, vc.length],
-      write: [kj.filter((k) => S.learned('write:' + k.char)).length, kj.length],
+      write: writeCount(kj),
     };
   }
   const recommendedStage = () => STAGES.find((lv) => pct(...stageStats(lv).main) < 80) || 2;
@@ -88,7 +93,7 @@
           ${lv === rec ? '<span class="tag">Disarankan</span>' : ''}
           <span class="b-ch">${STAGE_CHAR[lv]}</span>
           <span class="b-body"><span class="b-lv">${A.levelName(lv)}</span><span class="b-title">${STAGE_TITLE[lv]}</span>
-            <span class="b-sub">${st.main[0]}/${st.main[1]} dikuasai</span>${bar(...st.main)}</span>
+            <span class="b-sub">${st.main[0]}/${st.main[1]} dikuasai · ${st.write[0]} ditulis</span>${bar(...st.main)}</span>
           <span class="pill">Mulai ${A.icon('arrow')}</span></a>`;
       }).join('')}</section>`);
   };
@@ -113,7 +118,7 @@
     render(`
       <nav class="crumbs"><a href="#/">Beranda</a> › ${A.levelName(lv)}</nav>
       <h1><span class="jp">${STAGE_CHAR[lv]}</span> ${A.levelName(lv)} · ${STAGE_TITLE[lv]}</h1>
-      <p class="muted" style="margin:0">${lv === 'kana' ? `${st.main[0]}/${st.main[1]} kana dikuasai`
+      <p class="muted" style="margin:0">${lv === 'kana' ? `${st.main[0]}/${st.main[1]} kana dikuasai (kuis) · Menulis ${st.write[0]}/${st.write[1]}`
         : `Kanji ${st.main[0]}/${st.main[1]} · Kata ${st.vocab[0]}/${st.vocab[1]} · Menulis ${st.write[0]}/${st.write[1]}`}</p>
       <div class="modes">
         <a class="btn primary" href="#/quiz/${lv}">${A.icon('quiz')} Kuis</a>
@@ -365,7 +370,12 @@
     let numsOn = savedNums === null ? (lv === 'kana' || lv === 5) : savedNums === '1';
 
     function start(first) {
-      let order = A.pickItems(pool, (x) => 'write:' + x.char, pool.length);
+      const S = A.store, key = (x) => 'write:' + x.char;
+      let order = G.writeOrder(
+        A.shuffle(pool.filter((x) => S.isDue(key(x)))),
+        pool.filter((x) => S.isNew(key(x))),
+        A.shuffle(pool.filter((x) => !S.isNew(key(x)) && !S.isDue(key(x)))).sort((a, b) => S.box(key(a)) - S.box(key(b))),
+        pool.length);
       const s = first && startCh && pool.find((x) => x.char === startCh);
       if (s) order = [s, ...order.filter((x) => x !== s)];
       items = order.slice(0, WRITE_LESSON);
