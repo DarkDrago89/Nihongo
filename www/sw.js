@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar bisa dipakai offline setelah kunjungan pertama.
 // Naikkan VERSION setiap kali file aplikasi/data berubah supaya cache diperbarui.
-const VERSION = 'nihongo-v7';
+const VERSION = 'nihongo-v8';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/i18n.js', 'js/icons.js', 'js/gamify.js', 'js/store.js', 'js/fx.js', 'js/speech.js', 'js/strokes.js', 'js/writing.js', 'js/quiz.js', 'js/views.js', 'js/app.js',
@@ -22,7 +22,11 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
-      .then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); return res; })
+      .then((res) => {
+        // Hanya simpan respons sukses: halaman error 404/500 jangan sampai jadi versi "offline".
+        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
+        return res;
+      })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });

@@ -2,7 +2,7 @@
 
 Aplikasi belajar Bahasa Jepang dari nol sampai JLPT N2, dengan **latihan menulis** sesuai urutan goresan.
 Satu kode untuk **web** (`www/`) dan **Android** (`android/`, dibungkus dengan Capacitor).
-Versi saat ini: **1.2.1**.
+Versi saat ini: **1.2.2**.
 
 | Isi | Jumlah |
 |---|---|
@@ -49,7 +49,7 @@ Versi saat ini: **1.2.1**.
 
 ## Memasang di HP Android (APK)
 
-APK debug terbaru ada di **`Nihongo-debug.apk`** (folder ini), versi 1.2.1, untuk Android 7.0 ke atas.
+APK debug terbaru ada di **`Nihongo-debug.apk`** (folder ini), versi 1.2.2, untuk Android 7.0 ke atas.
 
 1. Salin `Nihongo-debug.apk` ke HP.
 2. Buka filenya. Kalau diminta, izinkan **"Instal aplikasi tidak dikenal"** untuk aplikasi pembuka filenya (Files, Chrome, dan sebagainya).
@@ -121,7 +121,7 @@ Membuat ulang ikon aplikasi (PWA + Android): kanji 語 navy di atas latar kuning
 ```powershell
 npm test
 ```
-Menjalankan 51 tes otomatis: logika XP/streak/target harian, aturan lulus dan urutan huruf pelajaran menulis, penyimpanan dan impor progres (termasuk pembersihan data impor),
+Menjalankan 56 tes otomatis: logika XP/streak/target harian, aturan lulus dan urutan huruf pelajaran menulis, item yang dihitung di sesi Ulangi, penyimpanan dan impor progres (termasuk pembersihan item dan stats dari file impor),
 teks yang diucapkan untuk kana/kanji/kosakata, dan kontras warna teks di mode terang dan gelap.
 
 ## Struktur

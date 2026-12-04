@@ -4,10 +4,28 @@
   const DAY = 86400000;
   const INTERVAL_DAYS = [0, 1, 3, 7, 14]; // jeda untuk kotak 1..5
 
+  const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  const count = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
+  // Bersihkan setiap item: box bulat 1–5, angka lain bulat ≥ 0. Nilai box masuk ke atribut class
+  // di HTML, jadi data impor/rusak tidak boleh lolos apa adanya.
+  function cleanItems(items) {
+    const out = {};
+    for (const [k, it] of Object.entries(items)) {
+      if (!isObj(it)) continue;
+      out[k] = {
+        box: Math.min(5, Math.max(1, count(it.box))),
+        due: count(it.due), right: count(it.right), wrong: count(it.wrong),
+        ...(it.last !== undefined && { last: count(it.last) }),
+      };
+    }
+    return out;
+  }
+  const normalize = (d) => { d.items = cleanItems(d.items); return A.gamify.ensureStats(d); };
+
   let st;
   try { st = JSON.parse(localStorage.getItem(KEY)); } catch { st = null; }
-  if (!st || typeof st.items !== 'object') st = { v: 1, items: {} };
-  A.gamify.ensureStats(st); // progres lama belum punya XP/streak
+  if (!isObj(st) || !isObj(st.items)) st = { v: 1, items: {} };
+  normalize(st); // progres lama belum punya XP/streak
   const save =() => localStorage.setItem(KEY, JSON.stringify(st));
 
   A.store = {
@@ -30,8 +48,8 @@
     exportJSON: () => JSON.stringify(st, null, 1),
     importJSON(text) {
       const d = JSON.parse(text);
-      if (!d || typeof d.items !== 'object') throw new Error('Format file tidak dikenali');
-      st = A.gamify.ensureStats(d); save();
+      if (!isObj(d) || !isObj(d.items)) throw new Error('Format file tidak dikenali');
+      st = normalize(d); save();
     },
     reset() { st = A.gamify.ensureStats({ v: 1, items: {} }); save(); },
     stats: () => st.stats,

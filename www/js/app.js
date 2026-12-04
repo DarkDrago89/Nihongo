@@ -4,7 +4,9 @@
   const valid = (s) => s === 'kana' || ['5', '4', '3', '2'].includes(s);
 
   A.route = () => {
-    const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+    // Link rusak (mis. "%E0") membuat decodeURIComponent melempar error: anggap saja beranda.
+    const dec = (s) => { try { return decodeURIComponent(s); } catch { return ''; } };
+    const parts = location.hash.replace(/^#\/?/, '').split('/').map(dec);
     const [p, a, b] = parts;
     const V = A.views;
     document.body.classList.remove('lesson');
@@ -30,7 +32,7 @@
     cs.innerHTML = A.icon('flame') + ' ' + st;
     cs.classList.toggle('off', st === 0);
     document.getElementById('chip-xp').innerHTML = A.icon('star') + ' ' + G.todayXp(s, now);
-    const n = A.store.dueKeys().length;
+    const n = A.reviewDueCount();
     const b = document.getElementById('due-badge');
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
     if (tab) document.querySelectorAll('.tabbar a').forEach((x) => x.classList.toggle('active', x.dataset.tab === tab));

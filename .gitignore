@@ -3,7 +3,6 @@ scripts/.cache/
 .superpowers/
 docs/
 
-# Local Claude settings and skills
 .claude/
 
 # Build artifacts and test output

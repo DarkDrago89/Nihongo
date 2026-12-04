@@ -19,6 +19,7 @@
   };
 
   let jaVoice = null;
+  let nativeJa = null; // hasil isLanguageSupported('ja-JP') di Android; null = belum diperiksa
   const pickVoice = () => {
     const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
     jaVoice = vs.find((v) => /^ja(-|_|$)/i.test(v.lang)) || null;
@@ -33,6 +34,10 @@
     try {
       const tts = native();
       if (tts) {
+        // Tanpa paket suara Jepang, Android bisa membaca dengan suara bahasa lain (pelafalan salah).
+        // Periksa sekali; bila pemeriksaannya sendiri gagal, tetap coba bicara.
+        if (nativeJa === null) nativeJa = await tts.isLanguageSupported({ lang: 'ja-JP' }).then((r) => !!r.supported, () => true);
+        if (!nativeJa) { nativeJa = null; return false; } // periksa lagi nanti: pengguna mungkin baru memasangnya
         await tts.stop().catch(() => {});
         await tts.speak({ text, lang: 'ja-JP', rate, pitch: 1.0, volume: 1.0 });
         return true;

@@ -40,3 +40,31 @@ test('reset mengosongkan item dan stats', () => {
   assert.equal(S.box('kana:あ'), 0);
   assert.equal(S.stats().best, 0);
 });
+
+test('impor membersihkan item: box di luar 1–5 atau berisi HTML tidak lolos', () => {
+  S.importJSON(JSON.stringify({ v: 1, items: {
+    'kana:あ': { box: '"><img src=x onerror=alert(1)>', due: 'x', right: -3, wrong: 'a' },
+    'kana:い': { box: 9, due: 5, right: 2, wrong: 1 },
+    'kana:う': { box: 0, due: 0 },
+    'kana:え': 'bukan objek',
+  } }));
+  assert.equal(S.box('kana:あ'), 1);
+  assert.equal(S.box('kana:い'), 5);
+  assert.equal(S.box('kana:う'), 1);
+  assert.equal(S.get('kana:え'), undefined);
+  for (const k of ['kana:あ', 'kana:い', 'kana:う']) {
+    const it = S.get(k);
+    assert.ok(Number.isFinite(it.due), k + ' due harus angka');
+    assert.ok(Number.isInteger(it.right) && it.right >= 0 && Number.isInteger(it.wrong) && it.wrong >= 0);
+  }
+});
+
+test('item dengan box tidak valid tetap bisa dijawab tanpa jadwal NaN', () => {
+  S.importJSON(JSON.stringify({ v: 1, items: { 'kana:お': { box: 7, due: 0 } } }));
+  S.record('kana:お', true);
+  assert.ok(Number.isFinite(S.get('kana:お').due));
+});
+
+test('items berupa array ditolak sebagai format salah', () => {
+  assert.throws(() => S.importJSON(JSON.stringify({ v: 1, items: [] })));
+});

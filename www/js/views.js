@@ -69,7 +69,7 @@
   // ---------------- Beranda ----------------
   A.views.home = () => {
     const s = stats(), xp = G.todayXp(s, now()), goal = s.goal;
-    const due = A.store.dueKeys().length, rec = recommendedStage();
+    const due = A.reviewDueCount(), rec = recommendedStage();
     const cont = due
       ? { href: '#/review', label: `Ulangi ${due} item yang jatuh tempo` }
       : { href: `#/quiz/${rec}/${A.typesFor(rec)[0].id}`, label: `Lanjutkan belajar · ${A.levelName(rec)}` };
@@ -449,7 +449,9 @@
       $('#hint').onclick = () => pad.hint();
       $('#order').onclick = () => pad.showOrder();
       $('#retry').onclick = show;
-      $('#skip').onclick = () => { results[i] = false; next(); };
+      // Setelah dinilai (lalu "Ulangi" untuk latihan tambahan), Lewati tidak boleh menghapus hasil yang sudah ada.
+      if (graded[i]) $('#skip').remove();
+      else $('#skip').onclick = () => { results[i] = false; next(); };
     }
 
     function next() {

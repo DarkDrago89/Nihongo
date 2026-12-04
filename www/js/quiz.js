@@ -107,13 +107,25 @@
     return A.pickItems(pool, A.keyOf[t.src], count).map((it) => A.makeQuestion(typeId, it, pool));
   };
 
-  // Sesi ulangan: semua item yang jatuh tempo, campuran tipe soal.
-  A.buildReview = (limit = 20) => {
+  // Peta kunci progres → [tipe soal, item, pool] untuk sesi Ulangi. Dibuat sekali saat pertama dipakai.
+  let byKeyCache = null;
+  const reviewIndex = () => {
+    if (byKeyCache) return byKeyCache;
     const byKey = {};
     D.kana.forEach((x) => (byKey[A.keyOf.kana(x)] = ['kana-romaji', x, D.kana]));
     D.kanji.forEach((x) => (byKey[A.keyOf.kanji(x)] = ['kanji-meaning', x]));
     D.vocab.forEach((x) => (byKey[A.keyOf.vocab(x)] = [hasKanji(x.word) ? 'vocab-reading' : 'vocab-meaning', x]));
-    const keys = A.shuffle(A.store.dueKeys().filter((k) => byKey[k])).slice(0, limit);
+    return (byKeyCache = byKey);
+  };
+  // Hanya kunci yang bisa dijadikan soal kuis: tanpa 'write:' (punya pelajaran menulis sendiri)
+  // dan tanpa item lama yang sudah tidak ada di data.
+  const reviewDueKeys = () => A.store.dueKeys().filter((k) => Object.hasOwn(reviewIndex(), k));
+  A.reviewDueCount = () => reviewDueKeys().length;
+
+  // Sesi ulangan: semua item yang jatuh tempo, campuran tipe soal.
+  A.buildReview = (limit = 20) => {
+    const byKey = reviewIndex();
+    const keys = A.shuffle(reviewDueKeys()).slice(0, limit);
     return keys.map((k) => {
       const [type, item, p] = byKey[k];
       const pool = p || A.poolFor(item.level, TYPES[type].src).filter(TYPES[type].filter || (() => true));
